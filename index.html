@@ -1115,17 +1115,45 @@
         padding: 4px 6px;
       }
     }
+
+    .home-view { max-width:960px; margin: 24px auto; }
+    .home-card { background:white; padding:22px; border-radius:12px; box-shadow:0 5px 18px rgba(11,37,69,.12); }
+    .home-card h1 { font-size:24px; margin-bottom:8px; color:var(--navy); }
+    .home-card p { color:var(--muted); margin:8px 0 18px; }
+    .home-card h2 { margin:24px 0 10px; font-size:18px; color:var(--navy); }
+    .home-new { width:100%; font-size:16px; padding:12px; }
+    .trip-item { border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin:8px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+    .trip-meta { min-width:0; flex:1; }
+    .trip-meta strong { display:block; overflow-wrap:anywhere; }
+    .trip-meta small { color:var(--muted); }
+    .trip-actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .trip-actions .btn { width:auto; }
+    .empty-trips { display:none; }
+    @media(max-width:820px) { .home-card { padding:16px; } .trip-item { align-items:stretch; flex-direction:column; } .trip-actions .btn { flex:1; } }
+    @media print { #homeView {display:none!important;} }
+
   </style>
 </head>
 <body>
 
-  <div class="toolbar">
+  <section id="homeView" class="home-view" style="display:none">
+    <div class="home-card">
+      <h1>Backcountry Trip Planner</h1>
+      <p>Create, save, and edit your backcountry trip plans.</p>
+      <button id="newTripBtn" class="btn btn-export home-new">Create New Trip</button>
+      <h2>Saved Trips</h2>
+      <div id="savedTripsList"></div>
+      <p id="emptyTrips" class="empty-trips">No saved trips yet. Create your first plan.</p>
+    </div>
+  </section>
+
+  <div class="toolbar" id="plannerToolbar">
     <div>
       <span class="toolbar-title">Backcountry Skiing Trip Planning Template</span>
       <span class="toolbar-sub">Tap pills &amp; bullseye sectors to toggle • Use Share / Print to save as PDF</span>
     </div>
     <div class="toolbar-actions">
-      <button type="reset" form="tripForm" class="btn btn-clear" id="clearBtn">Clear</button>
+      <button type="button" class="btn btn-clear" id="homeBtn">Trips</button><button type="button" class="btn btn-clear" id="renameBtn">Rename</button><button type="button" class="btn btn-clear" id="saveBtn">Save</button><button type="reset" form="tripForm" class="btn btn-clear" id="clearBtn">Clear</button>
     </div>
   </div>
 
@@ -1749,124 +1777,66 @@
   <script>
     (function () {
       const STORAGE_KEY = 'backcountry_trip_planner_v1';
+      const MULTI_KEY = 'backcountry_trip_planner_trips_v2';
+      const form = document.getElementById('tripForm');
+      const home = document.getElementById('homeView');
+      const toolbar = document.getElementById('plannerToolbar');
+      let trips = [], activeId = null;
 
-      function getFieldKey(el, idx) {
-        return el.id || el.getAttribute('aria-label') || ('field_' + idx);
-      }
-
-      function saveState() {
-        try {
-          const fields = {};
-          document.querySelectorAll('input[type="text"], textarea').forEach(function (el, idx) {
-            if (el.value) {
-              fields[getFieldKey(el, idx)] = el.value;
-            }
-          });
-
-          const pills = {};
-          document.querySelectorAll('.pill-row').forEach(function (group, idx) {
-            const key = group.getAttribute('data-group') || ('group_' + idx);
-            const activeIndices = [];
-            group.querySelectorAll('.pill-input').forEach(function (inp, bIdx) {
-              if (inp.checked) {
-                activeIndices.push(bIdx);
-              }
-            });
-            if (activeIndices.length > 0) {
-              pills[key] = activeIndices;
-            }
-          });
-
-          const wedges = [];
-          document.querySelectorAll('.wedge-chk:checked').forEach(function (chk) {
-            wedges.push(chk.id);
-          });
-
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            fields: fields,
-            pills: pills,
-            wedges: wedges
-          }));
-        } catch (e) {
-          // Ignore storage errors in sandboxed or private browsing modes
-        }
-      }
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
-          const data = JSON.parse(raw);
-          if (!data || typeof data !== 'object') return;
-
-          if (data.fields) {
-            document.querySelectorAll('input[type="text"], textarea').forEach(function (el, idx) {
-              const key = getFieldKey(el, idx);
-              if (Object.prototype.hasOwnProperty.call(data.fields, key)) {
-                el.value = data.fields[key];
-              }
-            });
-          }
-
-          if (data.pills) {
-            document.querySelectorAll('.pill-row').forEach(function (group, idx) {
-              const key = group.getAttribute('data-group') || ('group_' + idx);
-              const activeIndices = data.pills[key];
-              if (Array.isArray(activeIndices)) {
-                const inputs = group.querySelectorAll('.pill-input');
-                activeIndices.forEach(function (bIdx) {
-                  if (inputs[bIdx]) inputs[bIdx].checked = true;
-                });
-              }
-            });
-          }
-
-          if (Array.isArray(data.wedges)) {
-            data.wedges.forEach(function (id) {
-              const chk = document.getElementById(id);
-              if (chk) chk.checked = true;
-            });
-          }
-        } catch (e) {
-          // Ignore storage errors in sandboxed or private browsing modes
-        }
-      }
-
-      // Allow single-select radios to be toggled off if clicked when already checked
-      document.querySelectorAll('.pill-row[data-mode="single"] .pill-label').forEach(function (lbl) {
-        lbl.addEventListener('pointerdown', function () {
-          const inp = lbl.querySelector('.pill-input');
-          if (inp) inp.dataset.wasChecked = inp.checked ? '1' : '0';
+      function getFieldKey(el, idx) { return el.id || el.getAttribute('aria-label') || ('field_' + idx); }
+      function captureState() {
+        const fields = {}, pills = {}, wedges = [];
+        document.querySelectorAll('input[type="text"], textarea').forEach((el,idx)=>fields[getFieldKey(el,idx)] = el.value);
+        document.querySelectorAll('.pill-row').forEach((group,idx)=>{
+          const key=group.getAttribute('data-group')||('group_'+idx), active=[];
+          group.querySelectorAll('.pill-input').forEach((inp,bIdx)=>{if(inp.checked)active.push(bIdx);});
+          pills[key]=active;
         });
-        lbl.addEventListener('click', function (e) {
-          const inp = lbl.querySelector('.pill-input');
-          if (inp && inp.dataset.wasChecked === '1') {
-            e.preventDefault();
-            inp.checked = false;
-            inp.dataset.wasChecked = '0';
-            saveState();
-          }
-        });
-      });
-
-      document.querySelectorAll('.pill-input, .wedge-chk').forEach(function (inp) {
-        inp.addEventListener('change', saveState);
-      });
-
-      document.querySelectorAll('input[type="text"], textarea').forEach(function (el) {
-        el.addEventListener('input', saveState);
-        el.addEventListener('change', saveState);
-      });
-
-      // Clear saved state when native form reset fires
-      document.getElementById('tripForm').addEventListener('reset', function () {
-        try {
-          localStorage.removeItem(STORAGE_KEY);
-        } catch (e) {}
-      });
-
-      loadState();
+        document.querySelectorAll('.wedge-chk').forEach(chk=>{if(chk.checked)wedges.push(chk.id);});
+        return {fields,pills,wedges};
+      }
+      function clearForm(){
+        form.querySelectorAll('input[type="text"],textarea').forEach(el=>el.value='');
+        form.querySelectorAll('.pill-input,.wedge-chk').forEach(el=>el.checked=false);
+      }
+      function applyState(data){
+        clearForm(); if(!data)return;
+        if(data.fields) document.querySelectorAll('input[type="text"],textarea').forEach((el,idx)=>{const k=getFieldKey(el,idx);if(Object.prototype.hasOwnProperty.call(data.fields,k))el.value=data.fields[k];});
+        if(data.pills)document.querySelectorAll('.pill-row').forEach((group,idx)=>{const k=group.getAttribute('data-group')||('group_'+idx), inds=data.pills[k];if(Array.isArray(inds)){const inputs=group.querySelectorAll('.pill-input');inds.forEach(i=>{if(inputs[i])inputs[i].checked=true;});}});
+        if(Array.isArray(data.wedges))data.wedges.forEach(id=>{const chk=document.getElementById(id);if(chk)chk.checked=true;});
+      }
+      function readTrips(){try{const raw=localStorage.getItem(MULTI_KEY);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))trips=parsed;}}catch(e){trips=[];}
+        // Migrate existing single-plan autosave if present and not yet migrated
+        if(!trips.length){try{const old=localStorage.getItem(STORAGE_KEY);if(old){const state=JSON.parse(old);trips.push({id:makeId(),name:'Imported trip',updated:Date.now(),state});persist();}}catch(e){}}
+      }
+      function persist(){try{localStorage.setItem(MULTI_KEY,JSON.stringify(trips));}catch(e){alert('Unable to save trips. Browser storage may be unavailable or full.');}}
+      function makeId(){return (Date.now().toString(36)+Math.random().toString(36).slice(2,9));}
+      function activeTrip(){return trips.find(t=>t.id===activeId);}
+      function saveActive(showMessage){const t=activeTrip();if(!t)return;t.state=captureState();t.updated=Date.now();persist();if(showMessage)toast('Trip saved');}
+      function toast(msg){const el=document.getElementById('exportToast');if(el){el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800);}else alert(msg);}
+      function showHome(){saveActive(false);home.style.display='block';toolbar.style.display='none';form.style.display='none';renderTrips();}
+      function showEditor(id){activeId=id;const t=activeTrip();if(!t)return;applyState(t.state);home.style.display='none';toolbar.style.display='flex';form.style.display='flex';}
+      function createTrip(){const name=prompt('Name this trip:', 'New trip');if(name===null)return;const t={id:makeId(),name:name.trim()||'Untitled trip',updated:Date.now(),state:{fields:{},pills:{},wedges:[]}};trips.unshift(t);persist();showEditor(t.id);}
+      function renderTrips(){const list=document.getElementById('savedTripsList'),empty=document.getElementById('emptyTrips');list.innerHTML='';empty.style.display=trips.length?'none':'block';
+        trips.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).forEach(t=>{const item=document.createElement('div');item.className='trip-item';const meta=document.createElement('div');meta.className='trip-meta';const strong=document.createElement('strong');strong.textContent=t.name;const small=document.createElement('small');small.textContent='Updated '+new Date(t.updated||0).toLocaleString();meta.append(strong,small);const actions=document.createElement('div');actions.className='trip-actions';
+          const openBtn=button('Open','btn btn-export',()=>showEditor(t.id));const rename=button('Rename','btn btn-clear',()=>renameTrip(t.id));const del=button('Delete','btn btn-clear',()=>deleteTrip(t.id));actions.append(openBtn,rename,del);item.append(meta,actions);list.append(item);});
+      }
+      function button(label,cls,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.addEventListener('click',fn);return b;}
+      function renameTrip(id){const t=trips.find(x=>x.id===id);if(!t)return;const n=prompt('Rename trip:',t.name);if(n===null)return;if(!n.trim())return alert('Trip name cannot be blank.');t.name=n.trim();t.updated=Date.now();persist();renderTrips();if(id===activeId)toast('Trip renamed');}
+      function deleteTrip(id){const t=trips.find(x=>x.id===id);if(!t||!confirm('Delete “'+t.name+'”? This cannot be undone.'))return;trips=trips.filter(x=>x.id!==id);if(id===activeId)activeId=null;persist();if(home.style.display!=='none')renderTrips();else showHome();}
+      // Single-choice pill radios can be toggled off by tapping the active choice.
+      document.querySelectorAll('.pill-row[data-mode="single"] .pill-label').forEach(lbl=>{lbl.addEventListener('pointerdown',()=>{const inp=lbl.querySelector('.pill-input');if(inp)inp.dataset.wasChecked=inp.checked?'1':'0';});lbl.addEventListener('click',e=>{const inp=lbl.querySelector('.pill-input');if(inp&&inp.dataset.wasChecked==='1'){e.preventDefault();inp.checked=false;inp.dataset.wasChecked='0';saveActive(false);}});});
+      document.querySelectorAll('.pill-input,.wedge-chk').forEach(inp=>inp.addEventListener('change',()=>saveActive(false)));
+      document.querySelectorAll('input[type="text"],textarea').forEach(el=>{el.addEventListener('input',()=>saveActive(false));el.addEventListener('change',()=>saveActive(false));});
+      form.addEventListener('reset',()=>{setTimeout(()=>{saveActive(false);},0);});
+      document.getElementById('newTripBtn').addEventListener('click',createTrip);
+      document.getElementById('homeBtn').addEventListener('click',showHome);
+      document.getElementById('saveBtn').addEventListener('click',()=>saveActive(true));
+      document.getElementById('renameBtn').addEventListener('click',()=>renameTrip(activeId));
+      readTrips();
+      if(trips.length){showHome();}else{home.style.display='block';toolbar.style.display='none';form.style.display='none';renderTrips();}
     })();
   </script>
+<div id="exportToast" class="export-toast"></div>
 </body>
 </html>
