@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backcountry Skiing Trip Planning Template</title>
+  <style>
+    :root {
+      --navy: #0B2545;
+      --navy-mid: #13315C;
+      --navy-light: #E8EEF5;
+      --navy-border: #1B3B6F;
+      --ink: #0B2545;
+      --muted: #4A607A;
+      --white: #FFFFFF;
+      --input-bg: #F7F9FC;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #E2E8F0;
+      color: var(--ink);
+      line-height: 1.25;
+      padding: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top action bar */
+    .toolbar {
+      max-width: 960px;
+      margin: 0 auto 12px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--white);
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      box-shadow: 0 2px 6px rgba(11, 37, 69, 0.08);
+    }
+
+    .toolbar-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: 0.02em;
+    }
+
+    .toolbar-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 400;
+      margin-left: 8px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1.5px solid var(--navy);
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-export {
+      background-color: var(--navy);
+      color: var(--white);
+    }
+
+    .btn-export:hover {
+      background-color: var(--navy-mid);
+    }
+
+    .btn-clear {
+      background-color: var(--white);
+      color: var(--navy);
+    }
+
+    .btn-clear:hover {
+      background-color: var(--navy-light);
+    }
+
+    /* Outer Sheet Frame */
+    .sheet {
+      max-width: 960px;
+      margin: 0 auto;
+      background-color: var(--navy);
+      padding: 10px;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(11, 37, 69, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background-color: var(--white);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--navy);
+    }
+
+    /* Top Card Grid: Main Left + Bullseyes Right */
+    .top-card-body {
+      display: grid;
+      grid-template-columns: 1fr 188px;
+    }
+
+    .top-left-pane {
+      border-right: 1.5px solid var(--navy);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Bar: Date & Location */
+    .header-bar {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 10px;
+      padding: 5px 10px;
+      border-bottom: 1.5px solid var(--navy);
+      align-items: center;
+    }
+
+    .inline-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inline-field label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    /* Inputs & Textareas */
+    input[type="text"],
+    textarea {
+      font-family: inherit;
+      font-size: 10px;
+      color: #0F172A;
+      background-color: var(--input-bg);
+      border: 1px solid #C5D1E0;
+      border-radius: 3px;
+      padding: 2px 5px;
+      width: 100%;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--navy);
+      background-color: var(--white);
+      box-shadow: 0 0 0 1.5px rgba(11, 37, 69, 0.18);
+    }
+
+    textarea {
+      resize: vertical;
+      line-height: 1.25;
+    }
+
+    /* Section 1 & 2: Danger + Problems */
+    .upper-split {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      border-bottom: 2px solid var(--navy);
+    }
+
+    .danger-pane {
+      border-right: 1.5px solid var(--navy);
+    }
+
+    .section-hdr {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 3px 8px;
+      border-bottom: 1.5px solid var(--navy);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th,
+    .data-table td {
+      border-bottom: 1px solid #94A8C2;
+      padding: 2px 5px;
+      font-size: 9.5px;
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .row-lbl {
+      font-weight: 700;
+      color: var(--navy);
+      white-space: nowrap;
+      border-right: 1px solid #94A8C2;
+      width: 62px;
+      font-size: 9px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .pill-label {
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .pill-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .pill-btn {
+      display: inline-block;
+      font-family: inherit;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--navy);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 1px 4px;
+      cursor: pointer;
+      line-height: 1.2;
+      white-space: nowrap;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .pill-label,
+    .pill-btn,
+    .btn,
+    .wedge {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    @media (hover: hover) {
+      .pill-label:hover .pill-btn {
+        background-color: var(--navy-light);
+      }
+    }
+
+    .pill-input:checked + .pill-btn,
+    .pill-btn.active {
+      background-color: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+      font-weight: 700;
+    }
+
+    .comments-box {
+      padding: 4px 8px;
+      border-top: 1px solid #94A8C2;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .comments-box label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .problems-pane .comments-box {
+      flex: 1;
+      border-top: none;
+    }
+
+    .problems-pane {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Field Observations Header */
+    .obs-hdr-bar {
+      display: grid;
+      grid-template-columns: 1fr 165px 150px;
+      border-bottom: 1.5px solid var(--navy);
+      align-items: center;
+    }
+
+    .obs-hdr-left {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 8px;
+      border-right: 1.5px solid var(--navy);
+    }
+
+    .obs-hdr-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+    }
+
+    .obs-sub-lbl {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .obs-hdr-mid {
+      padding: 3px 6px;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      border-right: 1.5px solid var(--navy);
+      text-align: center;
+    }
+
+    .obs-hdr-right {
+      padding: 3px 8px;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+    }
+
+    /* Field Observations Body */
+    .obs-body {
+      display: grid;
+      grid-template-columns: 1fr 165px 150px;
+    }
+
+    .obs-expected {
+      border-right: 1.5px solid var(--navy);
+    }
+
+    .obs-actuals {
+      border-right: 1.5px solid var(--navy);
+    }
+
+    .obs-notes {
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .obs-notes textarea {
+      flex: 1;
+      min-height: 100%;
+      resize: none;
+      font-size: 9.5px;
+    }
+
+    .sub-hdr-cell {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--navy);
+      padding: 0 8px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-bottom: 1px solid var(--navy);
+      border-top: 1.5px solid var(--navy);
+      background-color: #F2F5FA;
+    }
+
+    .sub-hdr-cell.first {
+      border-top: none;
+    }
+
+    .sub-hdr-note {
+      font-weight: 500;
+      font-size: 8.5px;
+      color: var(--muted);
+    }
+
+    .obs-expected .data-table tr {
+      height: 23px;
+    }
+
+    .obs-expected .data-table td {
+      height: 23px;
+      padding: 0 5px;
+    }
+
+    .actuals-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .actuals-table tr {
+      height: 23px;
+    }
+
+    .actuals-table td {
+      border-bottom: 1px solid #94A8C2;
+      border-right: 1px solid #94A8C2;
+      padding: 0 2px;
+      height: 23px;
+      vertical-align: middle;
+    }
+
+    .actuals-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .actuals-table td:last-child {
+      border-right: none;
+    }
+
+    .actuals-table tr.sub-hdr-row {
+      height: 22px;
+    }
+
+    .actuals-table tr.sub-hdr-row td {
+      background-color: #F2F5FA;
+      border-bottom: 1px solid var(--navy);
+      border-top: 1.5px solid var(--navy);
+      height: 22px;
+    }
+
+    .actuals-table tr.sub-hdr-row.first td {
+      border-top: none;
+    }
+
+    .actuals-table input[type="text"] {
+      border: none;
+      background: transparent;
+      padding: 1px 2px;
+      font-size: 9px;
+      text-align: center;
+      border-radius: 2px;
+    }
+
+    .actuals-table input[type="text"]:focus {
+      background: var(--white);
+      box-shadow: inset 0 0 0 1px var(--navy);
+    }
+
+    .clock-cell {
+      width: 22px;
+      text-align: center;
+      color: var(--navy);
+      font-size: 10px;
+      line-height: 1;
+    }
+
+    .wind-actual-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    /* Bullseye Column */
+    .bullseye-pane {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      align-items: center;
+      padding: 6px 6px;
+      gap: 4px;
+    }
+
+    .bullseye-item {
+      position: relative;
+      width: 170px;
+      height: 142px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bullseye-code {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 30px !important;
+      height: 20px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 10px !important;
+      text-transform: uppercase;
+      padding: 1px 2px !important;
+      border: 1.2px solid var(--navy) !important;
+    }
+
+    .bullseye-svg,
+    .wedge-svg {
+      width: 146px;
+      height: 142px;
+      overflow: visible;
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      pointer-events: none;
+    }
+
+    .wedge-label {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      margin: 0;
+    }
+
+    .wedge-chk {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .wedge {
+      fill: var(--white);
+      stroke: var(--navy);
+      stroke-width: 0.9;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: fill 0.12s ease;
+    }
+
+    @media (hover: hover) {
+      .wedge:hover {
+        fill: #DCE6F2;
+      }
+    }
+
+    .wedge-chk:checked + .wedge-svg .wedge,
+    .wedge.active {
+      fill: var(--navy);
+      stroke: var(--white);
+      stroke-width: 1;
+    }
+
+    .bullseye-code {
+      z-index: 2;
+    }
+
+    .compass-lbl {
+      font-size: 9px;
+      font-weight: 800;
+      fill: var(--navy);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .elev-lbl {
+      font-size: 5.5px;
+      font-weight: 700;
+      fill: var(--navy);
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    /* Bottom Bar of Top Card */
+    .trusted-bar {
+      border-top: 1.5px solid var(--navy);
+      padding: 4px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .trusted-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .trusted-group input[type="text"] {
+      width: 82px;
+    }
+
+    /* Bottom Card: Risk Management Plan & Route */
+    .bottom-card-body {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+    }
+
+    .rmp-pane {
+      border-right: 1.5px solid var(--navy);
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .route-pane {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rmp-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .rmp-lead {
+      font-size: 9px;
+      color: var(--ink);
+    }
+
+    .rmp-lead strong {
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .avoid-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 9px;
+    }
+
+    .avoid-row strong {
+      font-weight: 800;
+      color: var(--navy);
+      margin-right: 2px;
+    }
+
+    .avoid-split {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .avoid-terms {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .term-line {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .avoid-notes-box {
+      display: flex;
+    }
+
+    .avoid-notes-box textarea {
+      height: 100%;
+      min-height: 76px;
+      resize: none;
+    }
+
+    .prompt-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .prompt-lbl {
+      font-size: 9px;
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .prompt-lbl strong {
+      font-weight: 800;
+    }
+
+    .terrain-use-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .terrain-hdr {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+    }
+
+    .terrain-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .terrain-row-lbl {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .slope-angle-row {
+      display: grid;
+      grid-template-columns: 92px auto 1fr;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .slope-pills {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    /* Route Pane */
+    .route-hdr {
+      padding: 6px 10px;
+      border-bottom: 1.5px solid var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .route-hdr label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .ates-box {
+      padding: 5px 10px;
+      border-bottom: 1px solid #94A8C2;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ates-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .ates-row strong {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .route-section {
+      padding: 5px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      border-bottom: 1px solid #94A8C2;
+    }
+
+    .route-section:last-child {
+      border-bottom: none;
+    }
+
+    .route-section label {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+    }
+
+    .route-section textarea {
+      flex: 1;
+      min-height: 62px;
+      resize: none;
+    }
+
+    /* Print Styles: Clean 1-Page Export */
+    @page {
+      size: letter portrait;
+      margin: 0.25in;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: var(--white) !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .sheet {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        padding: 8px !important;
+        gap: 8px !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      input[type="text"],
+      textarea {
+        background-color: var(--white) !important;
+        border-color: #CBD5E1 !important;
+      }
+
+      .actuals-table input[type="text"] {
+        border: none !important;
+      }
+    }
+
+    .mobile-section-hdr {
+      display: none;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 4px 8px;
+      border-bottom: 1.5px solid var(--navy);
+      background-color: var(--white);
+    }
+
+    .mobile-row-lbl {
+      display: none;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .export-toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--navy);
+      color: var(--white);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(11, 37, 69, 0.28);
+      z-index: 9999;
+      max-width: 92vw;
+      text-align: center;
+      display: none;
+    }
+
+    .export-toast.show {
+      display: block;
+    }
+
+    @media print {
+      .export-toast,
+      .mobile-section-hdr,
+      .mobile-row-lbl {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 820px) {
+      body {
+        padding: 8px;
+      }
+
+      /* 1. Title above directions, above buttons */
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 10px 12px;
+      }
+      .toolbar > div:first-child {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .toolbar-sub {
+        margin-left: 0;
+        font-size: 11px;
+      }
+      .toolbar-actions {
+        display: flex;
+        width: 100%;
+      }
+      .btn {
+        width: 100%;
+        padding: 9px 12px;
+        font-size: 13px;
+      }
+
+      .sheet {
+        padding: 6px;
+        gap: 8px;
+      }
+
+      /* Mobile vertical reordering inside top card */
+      .top-card-body {
+        display: flex;
+        flex-direction: column;
+      }
+      .top-left-pane {
+        display: contents;
+      }
+
+      /* 2. Date above location */
+      .header-bar {
+        order: 1;
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 8px 10px;
+      }
+
+      /* 3 & 4. Regional avalanche danger above Avalanche Problems */
+      .upper-split {
+        order: 2;
+        grid-template-columns: 1fr;
+      }
+      .danger-pane {
+        border-right: none;
+        border-bottom: 1.5px solid var(--navy);
+      }
+
+      /* 5. Aspect/elevation roses displayed horizontally */
+      .bullseye-pane {
+        order: 3;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        padding: 8px 6px;
+        border-bottom: 1.5px solid var(--navy);
+      }
+      .bullseye-item {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1 / 1;
+      }
+      .bullseye-svg,
+      .wedge-svg {
+        width: 100%;
+        height: 100%;
+      }
+      .bullseye-code {
+        width: 24px !important;
+        height: 18px;
+        font-size: 9px !important;
+        top: 0;
+        right: 0;
+      }
+
+      /* 6. Field observations (expected) */
+      .obs-hdr-bar {
+        order: 4;
+        grid-template-columns: 1fr;
+      }
+      .obs-hdr-left {
+        border-right: none;
+      }
+      .obs-hdr-mid,
+      .obs-hdr-right {
+        display: none;
+      }
+
+      /* 7. Expected -> Actuals (with row names on left) -> Notes */
+      .obs-body {
+        order: 5;
+        display: flex;
+        flex-direction: column;
+      }
+      .obs-expected {
+        order: 1;
+        border-right: none;
+        border-bottom: 1.5px solid var(--navy);
+      }
+      .obs-actuals {
+        order: 2;
+        border-right: none;
+        border-bottom: 1.5px solid var(--navy);
+      }
+      .obs-notes {
+        order: 3;
+        padding: 0;
+      }
+      .obs-notes textarea {
+        min-height: 90px;
+        margin: 6px 8px;
+        width: calc(100% - 16px);
+      }
+      .mobile-section-hdr {
+        display: block;
+      }
+      .mobile-row-lbl {
+        display: inline-block;
+      }
+      .actuals-table .clock-cell {
+        width: 74px;
+        text-align: left;
+        padding-left: 6px;
+        background-color: #F8FAFC;
+      }
+      .actuals-table td {
+        height: 26px;
+      }
+      .actuals-table input[type="text"] {
+        font-size: 11px;
+        padding: 3px 4px;
+      }
+
+      /* 8. Trip plan -> Estimated -> Turn around */
+      .trusted-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 8px 10px;
+      }
+      .trusted-group {
+        justify-content: space-between;
+        width: 100%;
+      }
+      .trusted-group input[type="text"] {
+        width: 120px;
+      }
+
+      /* 9-14. Risk Management Plan -> Route -> ATES -> Decision Points -> Safer Options -> Route Plan B */
+      .bottom-card-body {
+        grid-template-columns: 1fr;
+      }
+      .rmp-pane {
+        border-right: none;
+        border-bottom: 1.5px solid var(--navy);
+      }
+      .avoid-split {
+        grid-template-columns: 1fr;
+      }
+      .avoid-notes-box textarea {
+        min-height: 64px;
+      }
+      .terrain-row,
+      .slope-angle-row {
+        grid-template-columns: 1fr;
+        gap: 3px;
+      }
+
+      /* Touch-friendly pill buttons */
+      .pill-row {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 4px;
+      }
+      .pill-btn {
+        font-size: 10.5px;
+        padding: 4px 7px;
+      }
+      input[type="text"],
+      textarea {
+        font-size: 12px;
+        padding: 4px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div>
+      <span class="toolbar-title">Backcountry Skiing Trip Planning Template</span>
+      <span class="toolbar-sub">Tap pills &amp; bullseye sectors to toggle • Use Share / Print to save as PDF</span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="reset" form="tripForm" class="btn btn-clear" id="clearBtn">Clear</button>
+    </div>
+  </div>
+
+  <form id="tripForm" class="sheet">
+    <!-- TOP CARD -->
+    <div class="card">
+      <div class="top-card-body">
+        <div class="top-left-pane">
+          <!-- Date & Location -->
+          <div class="header-bar">
+            <div class="inline-field">
+              <label for="tripDate">Date:</label>
+              <input type="text" id="tripDate" placeholder="MM/DD/YYYY" />
+            </div>
+            <div class="inline-field">
+              <label for="tripLocation">Location:</label>
+              <input type="text" id="tripLocation" placeholder="Region / Mountain range" />
+            </div>
+          </div>
+
+          <!-- Regional Avalanche Danger & Avalanche Problems -->
+          <div class="upper-split">
+            <!-- Regional Avalanche Danger -->
+            <div class="danger-pane">
+              <div class="section-hdr">Regional Avalanche Danger</div>
+              <table class="data-table">
+                <tbody>
+                  <tr>
+                    <td class="row-lbl">ALP:</td>
+                    <td>
+                      <div class="pill-row" data-group="danger-alp" data-mode="single">
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-alp" /><span class="pill-btn">Low</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-alp" /><span class="pill-btn">Mod</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-alp" /><span class="pill-btn">Con</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-alp" /><span class="pill-btn">High</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-alp" /><span class="pill-btn">Extreme</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-alp" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="row-lbl">TL:</td>
+                    <td>
+                      <div class="pill-row" data-group="danger-tl" data-mode="single">
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-tl" /><span class="pill-btn">Low</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-tl" /><span class="pill-btn">Mod</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-tl" /><span class="pill-btn">Con</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-tl" /><span class="pill-btn">High</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-tl" /><span class="pill-btn">Extreme</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-tl" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="row-lbl">BTL:</td>
+                    <td>
+                      <div class="pill-row" data-group="danger-btl" data-mode="single">
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-btl" /><span class="pill-btn">Low</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-btl" /><span class="pill-btn">Mod</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-btl" /><span class="pill-btn">Con</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-btl" /><span class="pill-btn">High</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-btl" /><span class="pill-btn">Extreme</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-btl" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="row-lbl">Trend:</td>
+                    <td>
+                      <div class="pill-row" data-group="danger-trend" data-mode="single">
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-trend" /><span class="pill-btn">&#8600;</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-trend" /><span class="pill-btn">&#8594;</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-trend" /><span class="pill-btn">MF</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-trend" /><span class="pill-btn">&#8599;</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-trend" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="row-lbl">Confidence:</td>
+                    <td>
+                      <div class="pill-row" data-group="danger-conf" data-mode="single">
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-conf" /><span class="pill-btn">High</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-conf" /><span class="pill-btn">Moderate</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-conf" /><span class="pill-btn">Low</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="danger-conf" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="comments-box">
+                <label for="dangerComments">Comments:</label>
+                <textarea id="dangerComments" rows="1"></textarea>
+              </div>
+            </div>
+
+            <!-- Avalanche Problems -->
+            <div class="problems-pane">
+              <div class="section-hdr">Avalanche Problems</div>
+              <table class="data-table">
+                <tbody>
+                  <tr>
+                    <td class="row-lbl">ALP:</td>
+                    <td>
+                      <div class="pill-row" data-group="prob-alp" data-mode="multi">
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-alp" /><span class="pill-btn">LD</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-alp" /><span class="pill-btn">LW</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-alp" /><span class="pill-btn">WT</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-alp" /><span class="pill-btn">CO</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-alp" /><span class="pill-btn">WD</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-alp" /><span class="pill-btn">ST</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-alp" /><span class="pill-btn">PS</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-alp" /><span class="pill-btn">DP</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="row-lbl">TL:</td>
+                    <td>
+                      <div class="pill-row" data-group="prob-tl" data-mode="multi">
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-tl" /><span class="pill-btn">LD</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-tl" /><span class="pill-btn">LW</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-tl" /><span class="pill-btn">WT</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-tl" /><span class="pill-btn">CO</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-tl" /><span class="pill-btn">WD</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-tl" /><span class="pill-btn">ST</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-tl" /><span class="pill-btn">PS</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-tl" /><span class="pill-btn">DP</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="row-lbl">BTL:</td>
+                    <td>
+                      <div class="pill-row" data-group="prob-btl" data-mode="multi">
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-btl" /><span class="pill-btn">LD</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-btl" /><span class="pill-btn">LW</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-btl" /><span class="pill-btn">WT</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-btl" /><span class="pill-btn">CO</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-btl" /><span class="pill-btn">WD</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-btl" /><span class="pill-btn">ST</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-btl" /><span class="pill-btn">PS</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="prob-btl" /><span class="pill-btn">DP</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="comments-box">
+                <label for="problemComments">Comments:</label>
+                <textarea id="problemComments" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Field Observations Header -->
+          <div class="obs-hdr-bar">
+            <div class="obs-hdr-left">
+              <span class="obs-hdr-title">Field Observations</span>
+              <span class="obs-sub-lbl">Expected</span>
+            </div>
+            <div class="obs-hdr-mid">Actuals Observed</div>
+            <div class="obs-hdr-right">Notes</div>
+          </div>
+
+          <!-- Field Observations Body -->
+          <div class="obs-body">
+            <!-- Expected Column -->
+            <div class="obs-expected">
+              <div class="sub-hdr-cell first">WEATHER:</div>
+              <table class="data-table">
+                <tbody>
+                  <tr>
+                    <td class="row-lbl">Precip:</td>
+                    <td>
+                      <div class="pill-row" data-group="wx-precip" data-mode="single">
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-precip" /><span class="pill-btn">Nil</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-precip" /><span class="pill-btn">S-1</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-precip" /><span class="pill-btn">RL</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-precip" /><span class="pill-btn">S2</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-precip" /><span class="pill-btn">R</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-precip" /><span class="pill-btn">S3+</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-precip" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="row-lbl">Accum:</td>
+                    <td>
+                      <div class="pill-row" data-group="wx-accum" data-mode="single">
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-accum" /><span class="pill-btn">0</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-accum" /><span class="pill-btn">&lt;20</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-accum" /><span class="pill-btn">20-40</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-accum" /><span class="pill-btn">&gt;40</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-accum" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="row-lbl">Wind Sp:</td>
+                    <td>
+                      <div class="pill-row" data-group="wx-windsp" data-mode="single">
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-windsp" /><span class="pill-btn">Calm</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-windsp" /><span class="pill-btn">Light</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-windsp" /><span class="pill-btn">Extreme</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-windsp" /><span class="pill-btn">Strong</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-windsp" /><span class="pill-btn">Mod</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-windsp" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="row-lbl">Wind Dir:</td>
+                    <td>
+                      <div class="pill-row" data-group="wx-winddir" data-mode="single">
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-winddir" /><span class="pill-btn">N</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-winddir" /><span class="pill-btn">NE</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-winddir" /><span class="pill-btn">E</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-winddir" /><span class="pill-btn">SE</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-winddir" /><span class="pill-btn">S</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-winddir" /><span class="pill-btn">SW</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-winddir" /><span class="pill-btn">W</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-winddir" /><span class="pill-btn">NW</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-winddir" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="row-lbl">Max Temp:</td>
+                    <td>
+                      <div class="pill-row" data-group="wx-temp" data-mode="single">
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-temp" /><span class="pill-btn">&lt;-5</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-temp" /><span class="pill-btn">Near 0</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-temp" /><span class="pill-btn">&gt;0</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-temp" /><span class="pill-btn">Rapid Rise</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-temp" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="row-lbl">Solar Rad:</td>
+                    <td>
+                      <div class="pill-row" data-group="wx-solar" data-mode="single">
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-solar" /><span class="pill-btn">None</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-solar" /><span class="pill-btn">Weak</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-solar" /><span class="pill-btn">Mod</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-solar" /><span class="pill-btn">Strong</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="wx-solar" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="sub-hdr-cell">AVALANCHE ACTIVITY:</div>
+              <table class="data-table">
+                <tbody>
+                  <tr>
+                    <td class="row-lbl">Size:</td>
+                    <td>
+                      <div class="pill-row" data-group="av-size" data-mode="single">
+                        <label class="pill-label"><input type="radio" class="pill-input" name="av-size" /><span class="pill-btn">None</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="av-size" /><span class="pill-btn">&le; 1.0</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="av-size" /><span class="pill-btn">1.5-2.0</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="av-size" /><span class="pill-btn">&ge; 2.5</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="av-size" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="row-lbl">Trigger:</td>
+                    <td>
+                      <div class="pill-row" data-group="av-trig" data-mode="single">
+                        <label class="pill-label"><input type="radio" class="pill-input" name="av-trig" /><span class="pill-btn">Heavy</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="av-trig" /><span class="pill-btn">Mod</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="av-trig" /><span class="pill-btn">Light</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="av-trig" /><span class="pill-btn">Natural</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="av-trig" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="row-lbl">Char:</td>
+                    <td>
+                      <div class="pill-row" data-group="av-char" data-mode="multi">
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="av-char" /><span class="pill-btn">LD</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="av-char" /><span class="pill-btn">LW</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="av-char" /><span class="pill-btn">WT</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="av-char" /><span class="pill-btn">CO</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="av-char" /><span class="pill-btn">WD</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="av-char" /><span class="pill-btn">ST</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="av-char" /><span class="pill-btn">PS</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="av-char" /><span class="pill-btn">DP</span></label>
+                        <label class="pill-label"><input type="checkbox" class="pill-input" name="av-char" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="sub-hdr-cell">SIGNS OF INSTABILITY: <span class="sub-hdr-note">Based on field tests</span></div>
+              <table class="data-table">
+                <tbody>
+                  <tr>
+                    <td class="row-lbl">See/Feel:</td>
+                    <td>
+                      <div class="pill-row" data-group="instab-see" data-mode="single">
+                        <label class="pill-label"><input type="radio" class="pill-input" name="instab-see" /><span class="pill-btn">None</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="instab-see" /><span class="pill-btn">Drum</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="instab-see" /><span class="pill-btn">Crack</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="instab-see" /><span class="pill-btn">Whumpf</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="instab-see" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="row-lbl">Comp Test:</td>
+                    <td>
+                      <div class="pill-row" data-group="instab-comp" data-mode="single">
+                        <label class="pill-label"><input type="radio" class="pill-input" name="instab-comp" /><span class="pill-btn">None</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="instab-comp" /><span class="pill-btn">Failure</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="instab-comp" /><span class="pill-btn">Pop/Drop</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="instab-comp" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="row-lbl">ECT Test:</td>
+                    <td>
+                      <div class="pill-row" data-group="instab-ect" data-mode="single">
+                        <label class="pill-label"><input type="radio" class="pill-input" name="instab-ect" /><span class="pill-btn">None</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="instab-ect" /><span class="pill-btn">Failure</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="instab-ect" /><span class="pill-btn">Pop/Drop</span></label>
+                        <label class="pill-label"><input type="radio" class="pill-input" name="instab-ect" /><span class="pill-btn">U</span></label>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Actuals Observed 3-Column Grid -->
+            <div class="obs-actuals">
+              <div class="mobile-section-hdr">Actuals Observed</div>
+              <table class="actuals-table">
+                <tbody>
+                  <!-- Weather Actuals -->
+                  <tr class="sub-hdr-row first">
+                    <td class="clock-cell" title="Observation Time">&#9201; <span class="mobile-row-lbl">Time:</span></td>
+                    <td><input type="text" aria-label="Weather time 1" /></td>
+                    <td><input type="text" aria-label="Weather time 2" /></td>
+                    <td><input type="text" aria-label="Weather time 3" /></td>
+                  </tr>
+                  <tr>
+                    <td class="clock-cell"><span class="mobile-row-lbl">Precip:</span></td>
+                    <td><input type="text" aria-label="Precip actual 1" /></td>
+                    <td><input type="text" aria-label="Precip actual 2" /></td>
+                    <td><input type="text" aria-label="Precip actual 3" /></td>
+                  </tr>
+                  <tr>
+                    <td class="clock-cell"><span class="mobile-row-lbl">Accum:</span></td>
+                    <td><input type="text" aria-label="Accum actual 1" /></td>
+                    <td><input type="text" aria-label="Accum actual 2" /></td>
+                    <td><input type="text" aria-label="Accum actual 3" /></td>
+                  </tr>
+                  <tr>
+                    <td class="clock-cell"><span class="mobile-row-lbl">Wind Sp:</span></td>
+                    <td><input type="text" aria-label="Wind speed actual 1" /></td>
+                    <td><input type="text" aria-label="Wind speed actual 2" /></td>
+                    <td><input type="text" aria-label="Wind speed actual 3" /></td>
+                  </tr>
+                  <tr>
+                    <td class="clock-cell"><span class="mobile-row-lbl">Wind Dir:</span></td>
+                    <td><input type="text" aria-label="Wind dir actual 1" /></td>
+                    <td><input type="text" aria-label="Wind dir actual 2" /></td>
+                    <td><input type="text" aria-label="Wind dir actual 3" /></td>
+                  </tr>
+                  <tr>
+                    <td class="clock-cell"><span class="mobile-row-lbl">Max Temp:</span></td>
+                    <td><input type="text" aria-label="Max temp actual 1" /></td>
+                    <td><input type="text" aria-label="Max temp actual 2" /></td>
+                    <td><input type="text" aria-label="Max temp actual 3" /></td>
+                  </tr>
+                  <tr>
+                    <td class="clock-cell"><span class="mobile-row-lbl">Solar Rad:</span></td>
+                    <td><input type="text" aria-label="Solar rad actual 1" /></td>
+                    <td><input type="text" aria-label="Solar rad actual 2" /></td>
+                    <td><input type="text" aria-label="Solar rad actual 3" /></td>
+                  </tr>
+
+                  <!-- Avalanche Activity Actuals -->
+                  <tr class="sub-hdr-row">
+                    <td class="clock-cell" title="Observation Time">&#9201; <span class="mobile-row-lbl">Time:</span></td>
+                    <td><input type="text" aria-label="Activity time 1" /></td>
+                    <td><input type="text" aria-label="Activity time 2" /></td>
+                    <td><input type="text" aria-label="Activity time 3" /></td>
+                  </tr>
+                  <tr>
+                    <td class="clock-cell"><span class="mobile-row-lbl">Size:</span></td>
+                    <td><input type="text" aria-label="Size actual 1" /></td>
+                    <td><input type="text" aria-label="Size actual 2" /></td>
+                    <td><input type="text" aria-label="Size actual 3" /></td>
+                  </tr>
+                  <tr>
+                    <td class="clock-cell"><span class="mobile-row-lbl">Trigger:</span></td>
+                    <td><input type="text" aria-label="Trigger actual 1" /></td>
+                    <td><input type="text" aria-label="Trigger actual 2" /></td>
+                    <td><input type="text" aria-label="Trigger actual 3" /></td>
+                  </tr>
+                  <tr>
+                    <td class="clock-cell"><span class="mobile-row-lbl">Char:</span></td>
+                    <td><input type="text" aria-label="Char actual 1" /></td>
+                    <td><input type="text" aria-label="Char actual 2" /></td>
+                    <td><input type="text" aria-label="Char actual 3" /></td>
+                  </tr>
+
+                  <!-- Signs of Instability Actuals -->
+                  <tr class="sub-hdr-row">
+                    <td class="clock-cell" title="Observation Time">&#9201; <span class="mobile-row-lbl">Time:</span></td>
+                    <td><input type="text" aria-label="Instability time 1" /></td>
+                    <td><input type="text" aria-label="Instability time 2" /></td>
+                    <td><input type="text" aria-label="Instability time 3" /></td>
+                  </tr>
+                  <tr>
+                    <td class="clock-cell"><span class="mobile-row-lbl">See/Feel:</span></td>
+                    <td><input type="text" aria-label="See/Feel actual 1" /></td>
+                    <td><input type="text" aria-label="See/Feel actual 2" /></td>
+                    <td><input type="text" aria-label="See/Feel actual 3" /></td>
+                  </tr>
+                  <tr>
+                    <td class="clock-cell"><span class="mobile-row-lbl">Comp Test:</span></td>
+                    <td><input type="text" aria-label="Comp Test actual 1" /></td>
+                    <td><input type="text" aria-label="Comp Test actual 2" /></td>
+                    <td><input type="text" aria-label="Comp Test actual 3" /></td>
+                  </tr>
+                  <tr>
+                    <td class="clock-cell"><span class="mobile-row-lbl">ECT Test:</span></td>
+                    <td><input type="text" aria-label="ECT Test actual 1" /></td>
+                    <td><input type="text" aria-label="ECT Test actual 2" /></td>
+                    <td><input type="text" aria-label="ECT Test actual 3" /></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Notes Column -->
+            <div class="obs-notes">
+              <div class="mobile-section-hdr">Notes</div>
+              <textarea id="obsNotes" aria-label="Field observations notes"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Bullseye Sections -->
+        <div class="bullseye-pane" id="bullseyePane">
+          <div class="bullseye-item"><input type="text" maxlength="2" class="bullseye-code" aria-label="Bullseye 1 problem code" /><label class="wedge-label" for="b1_N_ALP"><input type="checkbox" id="b1_N_ALP" class="wedge-chk" data-bullseye="1" data-aspect="N" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 65.73 53.45 A 19 19 0 0 1 80.27 53.45 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_NE_ALP"><input type="checkbox" id="b1_NE_ALP" class="wedge-chk" data-bullseye="1" data-aspect="NE" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 80.27 53.45 A 19 19 0 0 1 90.55 63.73 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_E_ALP"><input type="checkbox" id="b1_E_ALP" class="wedge-chk" data-bullseye="1" data-aspect="E" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 90.55 63.73 A 19 19 0 0 1 90.55 78.27 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_SE_ALP"><input type="checkbox" id="b1_SE_ALP" class="wedge-chk" data-bullseye="1" data-aspect="SE" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 90.55 78.27 A 19 19 0 0 1 80.27 88.55 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_S_ALP"><input type="checkbox" id="b1_S_ALP" class="wedge-chk" data-bullseye="1" data-aspect="S" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 80.27 88.55 A 19 19 0 0 1 65.73 88.55 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_SW_ALP"><input type="checkbox" id="b1_SW_ALP" class="wedge-chk" data-bullseye="1" data-aspect="SW" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 65.73 88.55 A 19 19 0 0 1 55.45 78.27 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_W_ALP"><input type="checkbox" id="b1_W_ALP" class="wedge-chk" data-bullseye="1" data-aspect="W" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 55.45 78.27 A 19 19 0 0 1 55.45 63.73 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_NW_ALP"><input type="checkbox" id="b1_NW_ALP" class="wedge-chk" data-bullseye="1" data-aspect="NW" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 55.45 63.73 A 19 19 0 0 1 65.73 53.45 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_N_TL"><input type="checkbox" id="b1_N_TL" class="wedge-chk" data-bullseye="1" data-aspect="N" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 58.46 35.89 A 38 38 0 0 1 87.54 35.89 L 80.27 53.45 A 19 19 0 0 0 65.73 53.45 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_NE_TL"><input type="checkbox" id="b1_NE_TL" class="wedge-chk" data-bullseye="1" data-aspect="NE" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 87.54 35.89 A 38 38 0 0 1 108.11 56.46 L 90.55 63.73 A 19 19 0 0 0 80.27 53.45 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_E_TL"><input type="checkbox" id="b1_E_TL" class="wedge-chk" data-bullseye="1" data-aspect="E" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 108.11 56.46 A 38 38 0 0 1 108.11 85.54 L 90.55 78.27 A 19 19 0 0 0 90.55 63.73 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_SE_TL"><input type="checkbox" id="b1_SE_TL" class="wedge-chk" data-bullseye="1" data-aspect="SE" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 108.11 85.54 A 38 38 0 0 1 87.54 106.11 L 80.27 88.55 A 19 19 0 0 0 90.55 78.27 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_S_TL"><input type="checkbox" id="b1_S_TL" class="wedge-chk" data-bullseye="1" data-aspect="S" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 87.54 106.11 A 38 38 0 0 1 58.46 106.11 L 65.73 88.55 A 19 19 0 0 0 80.27 88.55 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_SW_TL"><input type="checkbox" id="b1_SW_TL" class="wedge-chk" data-bullseye="1" data-aspect="SW" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 58.46 106.11 A 38 38 0 0 1 37.89 85.54 L 55.45 78.27 A 19 19 0 0 0 65.73 88.55 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_W_TL"><input type="checkbox" id="b1_W_TL" class="wedge-chk" data-bullseye="1" data-aspect="W" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 37.89 85.54 A 38 38 0 0 1 37.89 56.46 L 55.45 63.73 A 19 19 0 0 0 55.45 78.27 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_NW_TL"><input type="checkbox" id="b1_NW_TL" class="wedge-chk" data-bullseye="1" data-aspect="NW" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 37.89 56.46 A 38 38 0 0 1 58.46 35.89 L 65.73 53.45 A 19 19 0 0 0 55.45 63.73 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_N_BTL"><input type="checkbox" id="b1_N_BTL" class="wedge-chk" data-bullseye="1" data-aspect="N" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 51.19 18.34 A 57 57 0 0 1 94.81 18.34 L 87.54 35.89 A 38 38 0 0 0 58.46 35.89 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_NE_BTL"><input type="checkbox" id="b1_NE_BTL" class="wedge-chk" data-bullseye="1" data-aspect="NE" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 94.81 18.34 A 57 57 0 0 1 125.66 49.19 L 108.11 56.46 A 38 38 0 0 0 87.54 35.89 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_E_BTL"><input type="checkbox" id="b1_E_BTL" class="wedge-chk" data-bullseye="1" data-aspect="E" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 125.66 49.19 A 57 57 0 0 1 125.66 92.81 L 108.11 85.54 A 38 38 0 0 0 108.11 56.46 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_SE_BTL"><input type="checkbox" id="b1_SE_BTL" class="wedge-chk" data-bullseye="1" data-aspect="SE" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 125.66 92.81 A 57 57 0 0 1 94.81 123.66 L 87.54 106.11 A 38 38 0 0 0 108.11 85.54 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_S_BTL"><input type="checkbox" id="b1_S_BTL" class="wedge-chk" data-bullseye="1" data-aspect="S" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 94.81 123.66 A 57 57 0 0 1 51.19 123.66 L 58.46 106.11 A 38 38 0 0 0 87.54 106.11 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_SW_BTL"><input type="checkbox" id="b1_SW_BTL" class="wedge-chk" data-bullseye="1" data-aspect="SW" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 51.19 123.66 A 57 57 0 0 1 20.34 92.81 L 37.89 85.54 A 38 38 0 0 0 58.46 106.11 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_W_BTL"><input type="checkbox" id="b1_W_BTL" class="wedge-chk" data-bullseye="1" data-aspect="W" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 20.34 92.81 A 57 57 0 0 1 20.34 49.19 L 37.89 56.46 A 38 38 0 0 0 37.89 85.54 Z" class="wedge" /></svg></label><label class="wedge-label" for="b1_NW_BTL"><input type="checkbox" id="b1_NW_BTL" class="wedge-chk" data-bullseye="1" data-aspect="NW" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 20.34 49.19 A 57 57 0 0 1 51.19 18.34 L 58.46 35.89 A 38 38 0 0 0 37.89 56.46 Z" class="wedge" /></svg></label><svg viewBox="0 0 146 142" class="bullseye-svg" style="z-index: 1;"><text x="61.9" y="66.4" class="elev-lbl" transform="rotate(-67.5, 61.9, 66.4)">ALP</text><text x="46.7" y="60.1" class="elev-lbl" transform="rotate(-67.5, 46.7, 60.1)">TL</text><text x="29.1" y="52.8" class="elev-lbl" transform="rotate(-67.5, 29.1, 52.8)">BTL</text><text x="73" y="6" class="compass-lbl">N</text><text x="138" y="71" class="compass-lbl">E</text><text x="73" y="136" class="compass-lbl">S</text><text x="8" y="71" class="compass-lbl">W</text></svg></div>
+          <div class="bullseye-item"><input type="text" maxlength="2" class="bullseye-code" aria-label="Bullseye 2 problem code" /><label class="wedge-label" for="b2_N_ALP"><input type="checkbox" id="b2_N_ALP" class="wedge-chk" data-bullseye="2" data-aspect="N" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 65.73 53.45 A 19 19 0 0 1 80.27 53.45 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_NE_ALP"><input type="checkbox" id="b2_NE_ALP" class="wedge-chk" data-bullseye="2" data-aspect="NE" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 80.27 53.45 A 19 19 0 0 1 90.55 63.73 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_E_ALP"><input type="checkbox" id="b2_E_ALP" class="wedge-chk" data-bullseye="2" data-aspect="E" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 90.55 63.73 A 19 19 0 0 1 90.55 78.27 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_SE_ALP"><input type="checkbox" id="b2_SE_ALP" class="wedge-chk" data-bullseye="2" data-aspect="SE" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 90.55 78.27 A 19 19 0 0 1 80.27 88.55 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_S_ALP"><input type="checkbox" id="b2_S_ALP" class="wedge-chk" data-bullseye="2" data-aspect="S" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 80.27 88.55 A 19 19 0 0 1 65.73 88.55 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_SW_ALP"><input type="checkbox" id="b2_SW_ALP" class="wedge-chk" data-bullseye="2" data-aspect="SW" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 65.73 88.55 A 19 19 0 0 1 55.45 78.27 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_W_ALP"><input type="checkbox" id="b2_W_ALP" class="wedge-chk" data-bullseye="2" data-aspect="W" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 55.45 78.27 A 19 19 0 0 1 55.45 63.73 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_NW_ALP"><input type="checkbox" id="b2_NW_ALP" class="wedge-chk" data-bullseye="2" data-aspect="NW" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 55.45 63.73 A 19 19 0 0 1 65.73 53.45 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_N_TL"><input type="checkbox" id="b2_N_TL" class="wedge-chk" data-bullseye="2" data-aspect="N" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 58.46 35.89 A 38 38 0 0 1 87.54 35.89 L 80.27 53.45 A 19 19 0 0 0 65.73 53.45 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_NE_TL"><input type="checkbox" id="b2_NE_TL" class="wedge-chk" data-bullseye="2" data-aspect="NE" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 87.54 35.89 A 38 38 0 0 1 108.11 56.46 L 90.55 63.73 A 19 19 0 0 0 80.27 53.45 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_E_TL"><input type="checkbox" id="b2_E_TL" class="wedge-chk" data-bullseye="2" data-aspect="E" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 108.11 56.46 A 38 38 0 0 1 108.11 85.54 L 90.55 78.27 A 19 19 0 0 0 90.55 63.73 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_SE_TL"><input type="checkbox" id="b2_SE_TL" class="wedge-chk" data-bullseye="2" data-aspect="SE" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 108.11 85.54 A 38 38 0 0 1 87.54 106.11 L 80.27 88.55 A 19 19 0 0 0 90.55 78.27 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_S_TL"><input type="checkbox" id="b2_S_TL" class="wedge-chk" data-bullseye="2" data-aspect="S" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 87.54 106.11 A 38 38 0 0 1 58.46 106.11 L 65.73 88.55 A 19 19 0 0 0 80.27 88.55 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_SW_TL"><input type="checkbox" id="b2_SW_TL" class="wedge-chk" data-bullseye="2" data-aspect="SW" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 58.46 106.11 A 38 38 0 0 1 37.89 85.54 L 55.45 78.27 A 19 19 0 0 0 65.73 88.55 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_W_TL"><input type="checkbox" id="b2_W_TL" class="wedge-chk" data-bullseye="2" data-aspect="W" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 37.89 85.54 A 38 38 0 0 1 37.89 56.46 L 55.45 63.73 A 19 19 0 0 0 55.45 78.27 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_NW_TL"><input type="checkbox" id="b2_NW_TL" class="wedge-chk" data-bullseye="2" data-aspect="NW" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 37.89 56.46 A 38 38 0 0 1 58.46 35.89 L 65.73 53.45 A 19 19 0 0 0 55.45 63.73 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_N_BTL"><input type="checkbox" id="b2_N_BTL" class="wedge-chk" data-bullseye="2" data-aspect="N" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 51.19 18.34 A 57 57 0 0 1 94.81 18.34 L 87.54 35.89 A 38 38 0 0 0 58.46 35.89 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_NE_BTL"><input type="checkbox" id="b2_NE_BTL" class="wedge-chk" data-bullseye="2" data-aspect="NE" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 94.81 18.34 A 57 57 0 0 1 125.66 49.19 L 108.11 56.46 A 38 38 0 0 0 87.54 35.89 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_E_BTL"><input type="checkbox" id="b2_E_BTL" class="wedge-chk" data-bullseye="2" data-aspect="E" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 125.66 49.19 A 57 57 0 0 1 125.66 92.81 L 108.11 85.54 A 38 38 0 0 0 108.11 56.46 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_SE_BTL"><input type="checkbox" id="b2_SE_BTL" class="wedge-chk" data-bullseye="2" data-aspect="SE" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 125.66 92.81 A 57 57 0 0 1 94.81 123.66 L 87.54 106.11 A 38 38 0 0 0 108.11 85.54 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_S_BTL"><input type="checkbox" id="b2_S_BTL" class="wedge-chk" data-bullseye="2" data-aspect="S" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 94.81 123.66 A 57 57 0 0 1 51.19 123.66 L 58.46 106.11 A 38 38 0 0 0 87.54 106.11 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_SW_BTL"><input type="checkbox" id="b2_SW_BTL" class="wedge-chk" data-bullseye="2" data-aspect="SW" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 51.19 123.66 A 57 57 0 0 1 20.34 92.81 L 37.89 85.54 A 38 38 0 0 0 58.46 106.11 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_W_BTL"><input type="checkbox" id="b2_W_BTL" class="wedge-chk" data-bullseye="2" data-aspect="W" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 20.34 92.81 A 57 57 0 0 1 20.34 49.19 L 37.89 56.46 A 38 38 0 0 0 37.89 85.54 Z" class="wedge" /></svg></label><label class="wedge-label" for="b2_NW_BTL"><input type="checkbox" id="b2_NW_BTL" class="wedge-chk" data-bullseye="2" data-aspect="NW" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 20.34 49.19 A 57 57 0 0 1 51.19 18.34 L 58.46 35.89 A 38 38 0 0 0 37.89 56.46 Z" class="wedge" /></svg></label><svg viewBox="0 0 146 142" class="bullseye-svg" style="z-index: 1;"><text x="61.9" y="66.4" class="elev-lbl" transform="rotate(-67.5, 61.9, 66.4)">ALP</text><text x="46.7" y="60.1" class="elev-lbl" transform="rotate(-67.5, 46.7, 60.1)">TL</text><text x="29.1" y="52.8" class="elev-lbl" transform="rotate(-67.5, 29.1, 52.8)">BTL</text><text x="73" y="6" class="compass-lbl">N</text><text x="138" y="71" class="compass-lbl">E</text><text x="73" y="136" class="compass-lbl">S</text><text x="8" y="71" class="compass-lbl">W</text></svg></div>
+          <div class="bullseye-item"><input type="text" maxlength="2" class="bullseye-code" aria-label="Bullseye 3 problem code" /><label class="wedge-label" for="b3_N_ALP"><input type="checkbox" id="b3_N_ALP" class="wedge-chk" data-bullseye="3" data-aspect="N" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 65.73 53.45 A 19 19 0 0 1 80.27 53.45 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_NE_ALP"><input type="checkbox" id="b3_NE_ALP" class="wedge-chk" data-bullseye="3" data-aspect="NE" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 80.27 53.45 A 19 19 0 0 1 90.55 63.73 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_E_ALP"><input type="checkbox" id="b3_E_ALP" class="wedge-chk" data-bullseye="3" data-aspect="E" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 90.55 63.73 A 19 19 0 0 1 90.55 78.27 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_SE_ALP"><input type="checkbox" id="b3_SE_ALP" class="wedge-chk" data-bullseye="3" data-aspect="SE" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 90.55 78.27 A 19 19 0 0 1 80.27 88.55 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_S_ALP"><input type="checkbox" id="b3_S_ALP" class="wedge-chk" data-bullseye="3" data-aspect="S" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 80.27 88.55 A 19 19 0 0 1 65.73 88.55 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_SW_ALP"><input type="checkbox" id="b3_SW_ALP" class="wedge-chk" data-bullseye="3" data-aspect="SW" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 65.73 88.55 A 19 19 0 0 1 55.45 78.27 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_W_ALP"><input type="checkbox" id="b3_W_ALP" class="wedge-chk" data-bullseye="3" data-aspect="W" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 55.45 78.27 A 19 19 0 0 1 55.45 63.73 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_NW_ALP"><input type="checkbox" id="b3_NW_ALP" class="wedge-chk" data-bullseye="3" data-aspect="NW" data-elev="ALP" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 73 71 L 55.45 63.73 A 19 19 0 0 1 65.73 53.45 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_N_TL"><input type="checkbox" id="b3_N_TL" class="wedge-chk" data-bullseye="3" data-aspect="N" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 58.46 35.89 A 38 38 0 0 1 87.54 35.89 L 80.27 53.45 A 19 19 0 0 0 65.73 53.45 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_NE_TL"><input type="checkbox" id="b3_NE_TL" class="wedge-chk" data-bullseye="3" data-aspect="NE" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 87.54 35.89 A 38 38 0 0 1 108.11 56.46 L 90.55 63.73 A 19 19 0 0 0 80.27 53.45 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_E_TL"><input type="checkbox" id="b3_E_TL" class="wedge-chk" data-bullseye="3" data-aspect="E" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 108.11 56.46 A 38 38 0 0 1 108.11 85.54 L 90.55 78.27 A 19 19 0 0 0 90.55 63.73 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_SE_TL"><input type="checkbox" id="b3_SE_TL" class="wedge-chk" data-bullseye="3" data-aspect="SE" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 108.11 85.54 A 38 38 0 0 1 87.54 106.11 L 80.27 88.55 A 19 19 0 0 0 90.55 78.27 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_S_TL"><input type="checkbox" id="b3_S_TL" class="wedge-chk" data-bullseye="3" data-aspect="S" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 87.54 106.11 A 38 38 0 0 1 58.46 106.11 L 65.73 88.55 A 19 19 0 0 0 80.27 88.55 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_SW_TL"><input type="checkbox" id="b3_SW_TL" class="wedge-chk" data-bullseye="3" data-aspect="SW" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 58.46 106.11 A 38 38 0 0 1 37.89 85.54 L 55.45 78.27 A 19 19 0 0 0 65.73 88.55 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_W_TL"><input type="checkbox" id="b3_W_TL" class="wedge-chk" data-bullseye="3" data-aspect="W" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 37.89 85.54 A 38 38 0 0 1 37.89 56.46 L 55.45 63.73 A 19 19 0 0 0 55.45 78.27 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_NW_TL"><input type="checkbox" id="b3_NW_TL" class="wedge-chk" data-bullseye="3" data-aspect="NW" data-elev="TL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 37.89 56.46 A 38 38 0 0 1 58.46 35.89 L 65.73 53.45 A 19 19 0 0 0 55.45 63.73 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_N_BTL"><input type="checkbox" id="b3_N_BTL" class="wedge-chk" data-bullseye="3" data-aspect="N" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 51.19 18.34 A 57 57 0 0 1 94.81 18.34 L 87.54 35.89 A 38 38 0 0 0 58.46 35.89 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_NE_BTL"><input type="checkbox" id="b3_NE_BTL" class="wedge-chk" data-bullseye="3" data-aspect="NE" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 94.81 18.34 A 57 57 0 0 1 125.66 49.19 L 108.11 56.46 A 38 38 0 0 0 87.54 35.89 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_E_BTL"><input type="checkbox" id="b3_E_BTL" class="wedge-chk" data-bullseye="3" data-aspect="E" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 125.66 49.19 A 57 57 0 0 1 125.66 92.81 L 108.11 85.54 A 38 38 0 0 0 108.11 56.46 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_SE_BTL"><input type="checkbox" id="b3_SE_BTL" class="wedge-chk" data-bullseye="3" data-aspect="SE" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 125.66 92.81 A 57 57 0 0 1 94.81 123.66 L 87.54 106.11 A 38 38 0 0 0 108.11 85.54 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_S_BTL"><input type="checkbox" id="b3_S_BTL" class="wedge-chk" data-bullseye="3" data-aspect="S" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 94.81 123.66 A 57 57 0 0 1 51.19 123.66 L 58.46 106.11 A 38 38 0 0 0 87.54 106.11 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_SW_BTL"><input type="checkbox" id="b3_SW_BTL" class="wedge-chk" data-bullseye="3" data-aspect="SW" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 51.19 123.66 A 57 57 0 0 1 20.34 92.81 L 37.89 85.54 A 38 38 0 0 0 58.46 106.11 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_W_BTL"><input type="checkbox" id="b3_W_BTL" class="wedge-chk" data-bullseye="3" data-aspect="W" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 20.34 92.81 A 57 57 0 0 1 20.34 49.19 L 37.89 56.46 A 38 38 0 0 0 37.89 85.54 Z" class="wedge" /></svg></label><label class="wedge-label" for="b3_NW_BTL"><input type="checkbox" id="b3_NW_BTL" class="wedge-chk" data-bullseye="3" data-aspect="NW" data-elev="BTL" /><svg viewBox="0 0 146 142" class="wedge-svg"><path d="M 20.34 49.19 A 57 57 0 0 1 51.19 18.34 L 58.46 35.89 A 38 38 0 0 0 37.89 56.46 Z" class="wedge" /></svg></label><svg viewBox="0 0 146 142" class="bullseye-svg" style="z-index: 1;"><text x="61.9" y="66.4" class="elev-lbl" transform="rotate(-67.5, 61.9, 66.4)">ALP</text><text x="46.7" y="60.1" class="elev-lbl" transform="rotate(-67.5, 46.7, 60.1)">TL</text><text x="29.1" y="52.8" class="elev-lbl" transform="rotate(-67.5, 29.1, 52.8)">BTL</text><text x="73" y="6" class="compass-lbl">N</text><text x="138" y="71" class="compass-lbl">E</text><text x="73" y="136" class="compass-lbl">S</text><text x="8" y="71" class="compass-lbl">W</text></svg></div>
+        </div>
+      </div>
+
+      <!-- Trusted Source & Times Bar -->
+      <div class="trusted-bar">
+        <div class="trusted-group">
+          <span>TRIP PLAN LEFT WITH A TRUSTED SOURCE?</span>
+          <div class="pill-row" data-group="trusted-yn" data-mode="single">
+            <label class="pill-label"><input type="radio" class="pill-input" name="trusted-yn" /><span class="pill-btn">Y</span></label>
+            <label class="pill-label"><input type="radio" class="pill-input" name="trusted-yn" /><span class="pill-btn">N</span></label>
+          </div>
+        </div>
+        <div class="trusted-group">
+          <label for="estReturnTime">ESTIMATED RETURN TIME:</label>
+          <input type="text" id="estReturnTime" placeholder="e.g. 17:00" />
+        </div>
+        <div class="trusted-group">
+          <label for="turnAroundTime">TURN AROUND TIME:</label>
+          <input type="text" id="turnAroundTime" placeholder="e.g. 13:30" />
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM CARD -->
+    <div class="card">
+      <div class="bottom-card-body">
+        <!-- Risk Management Plan -->
+        <div class="rmp-pane">
+          <div class="rmp-title">Risk Management Plan</div>
+          <div class="rmp-lead"><strong>TERRAIN AVOIDANCE:</strong> Always watch out for terrain traps and convexities.</div>
+
+          <div class="avoid-row">
+            <strong>AVOID:</strong>
+            <div class="pill-row" data-group="rmp-avoid" data-mode="multi">
+              <label class="pill-label"><input type="checkbox" class="pill-input" name="rmp-avoid" /><span class="pill-btn">Start zones</span></label>
+              <label class="pill-label"><input type="checkbox" class="pill-input" name="rmp-avoid" /><span class="pill-btn">Aval paths</span></label>
+              <label class="pill-label"><input type="checkbox" class="pill-input" name="rmp-avoid" /><span class="pill-btn">Runout zones</span></label>
+              <label class="pill-label"><input type="checkbox" class="pill-input" name="rmp-avoid" /><span class="pill-btn">Aval terrain</span></label>
+            </div>
+          </div>
+
+          <div class="avoid-split">
+            <div class="avoid-terms">
+              <div class="term-line pill-row" data-group="rmp-terms-1" data-mode="multi">
+                <label class="pill-label"><input type="checkbox" class="pill-input" name="rmp-terms-1" /><span class="pill-btn">30-35</span></label>
+                <label class="pill-label"><input type="checkbox" class="pill-input" name="rmp-terms-1" /><span class="pill-btn">&gt;35</span></label>
+              </div>
+              <div class="term-line pill-row" data-group="rmp-terms-2" data-mode="multi">
+                <label class="pill-label"><input type="checkbox" class="pill-input" name="rmp-terms-2" /><span class="pill-btn">Convex</span></label>
+                <label class="pill-label"><input type="checkbox" class="pill-input" name="rmp-terms-2" /><span class="pill-btn">Unsupported</span></label>
+              </div>
+              <div class="term-line pill-row" data-group="rmp-terms-3" data-mode="multi">
+                <label class="pill-label"><input type="checkbox" class="pill-input" name="rmp-terms-3" /><span class="pill-btn">Lee</span></label>
+                <label class="pill-label"><input type="checkbox" class="pill-input" name="rmp-terms-3" /><span class="pill-btn">Loaded</span></label>
+              </div>
+              <div class="term-line pill-row" data-group="rmp-terms-4" data-mode="multi">
+                <label class="pill-label"><input type="checkbox" class="pill-input" name="rmp-terms-4" /><span class="pill-btn">Sunny</span></label>
+              </div>
+              <div class="term-line pill-row" data-group="rmp-terms-5" data-mode="multi">
+                <label class="pill-label"><input type="checkbox" class="pill-input" name="rmp-terms-5" /><span class="pill-btn">Overhead Hazard</span></label>
+              </div>
+            </div>
+            <div class="avoid-notes-box">
+              <textarea id="avoidNotes" aria-label="Terrain avoidance notes"></textarea>
+            </div>
+          </div>
+
+          <div class="avoid-row">
+            <span style="font-size: 9px; font-weight: 600; color: var(--navy);">Slope size/expected aval size:</span>
+            <div class="pill-row" data-group="rmp-slope-size" data-mode="single">
+              <label class="pill-label"><input type="radio" class="pill-input" name="rmp-slope-size" /><span class="pill-btn">Lrg(Sz3)</span></label>
+              <label class="pill-label"><input type="radio" class="pill-input" name="rmp-slope-size" /><span class="pill-btn">Med(Sz2)</span></label>
+              <label class="pill-label"><input type="radio" class="pill-input" name="rmp-slope-size" /><span class="pill-btn">Sm(Sz1)</span></label>
+            </div>
+          </div>
+
+          <div class="prompt-block">
+            <label class="prompt-lbl" for="uncertainNotes">What am I most <strong>UNCERTAIN</strong> about today? What <strong>INFORMATION</strong> do I lack?</label>
+            <textarea id="uncertainNotes" rows="2"></textarea>
+          </div>
+
+          <div class="prompt-block">
+            <label class="prompt-lbl" for="dynamicsNotes">What are the group <strong>DYNAMICS</strong>?</label>
+            <textarea id="dynamicsNotes" rows="2"></textarea>
+          </div>
+
+          <div class="prompt-block">
+            <label class="prompt-lbl" for="considerNotes"><strong>CONSIDER:</strong> Where to spread out, When to go 1x1, When to use protective forest, Always regroup in safe spots/islands of safety</label>
+            <textarea id="considerNotes" rows="2"></textarea>
+          </div>
+
+          <div class="terrain-use-block">
+            <div class="terrain-hdr">Terrain to Use:</div>
+            <div class="terrain-row">
+              <label class="terrain-row-lbl" for="useElevation">Elevation</label>
+              <input type="text" id="useElevation" />
+            </div>
+            <div class="terrain-row">
+              <label class="terrain-row-lbl" for="useAspect">Aspect</label>
+              <input type="text" id="useAspect" />
+            </div>
+            <div class="slope-angle-row">
+              <span class="terrain-row-lbl">Slope angle</span>
+              <div class="slope-pills pill-row" data-group="use-slope-angle" data-mode="multi">
+                <label class="pill-label"><input type="checkbox" class="pill-input" name="use-slope-angle" /><span class="pill-btn">&lt;30</span></label>
+                <label class="pill-label"><input type="checkbox" class="pill-input" name="use-slope-angle" /><span class="pill-btn">30-35</span></label>
+                <label class="pill-label"><input type="checkbox" class="pill-input" name="use-slope-angle" /><span class="pill-btn">&gt;35</span></label>
+              </div>
+              <input type="text" id="useSlopeAngleNotes" aria-label="Slope angle notes" />
+            </div>
+            <div class="terrain-row">
+              <label class="terrain-row-lbl" for="useSlopeShape">Slope size / shape</label>
+              <input type="text" id="useSlopeShape" />
+            </div>
+          </div>
+
+          <div class="prompt-block">
+            <label class="prompt-lbl" for="emergencyNotes"><strong>EMERGENCY #s:</strong> Before calling, check page 64 to ensure you have crucial information ready.</label>
+            <textarea id="emergencyNotes" rows="2"></textarea>
+          </div>
+        </div>
+
+        <!-- Route & Decision Points -->
+        <div class="route-pane">
+          <div class="route-hdr">
+            <label for="routeName">ROUTE:</label>
+            <input type="text" id="routeName" />
+          </div>
+
+          <div class="ates-box">
+            <div class="ates-row">
+              <strong>ATES:</strong>
+              <div class="pill-row" data-group="route-ates" data-mode="single" style="flex: 1; justify-content: space-around;">
+                <label class="pill-label"><input type="radio" class="pill-input" name="route-ates" /><span class="pill-btn">Simple</span></label>
+                <label class="pill-label"><input type="radio" class="pill-input" name="route-ates" /><span class="pill-btn">Challenging</span></label>
+                <label class="pill-label"><input type="radio" class="pill-input" name="route-ates" /><span class="pill-btn">Complex</span></label>
+                <label class="pill-label"><input type="radio" class="pill-input" name="route-ates" /><span class="pill-btn">U</span></label>
+              </div>
+            </div>
+            <textarea id="atesNotes" rows="2" aria-label="ATES notes"></textarea>
+          </div>
+
+          <div class="route-section">
+            <label for="decisionPoints">Decision Points:</label>
+            <textarea id="decisionPoints"></textarea>
+          </div>
+
+          <div class="route-section">
+            <label for="saferOptions">Safer Options:</label>
+            <textarea id="saferOptions"></textarea>
+          </div>
+
+          <div class="route-section">
+            <label for="routePlanB">Route Plan B:</label>
+            <textarea id="routePlanB"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'backcountry_trip_planner_v1';
+
+      function getFieldKey(el, idx) {
+        return el.id || el.getAttribute('aria-label') || ('field_' + idx);
+      }
+
+      function saveState() {
+        try {
+          const fields = {};
+          document.querySelectorAll('input[type="text"], textarea').forEach(function (el, idx) {
+            if (el.value) {
+              fields[getFieldKey(el, idx)] = el.value;
+            }
+          });
+
+          const pills = {};
+          document.querySelectorAll('.pill-row').forEach(function (group, idx) {
+            const key = group.getAttribute('data-group') || ('group_' + idx);
+            const activeIndices = [];
+            group.querySelectorAll('.pill-input').forEach(function (inp, bIdx) {
+              if (inp.checked) {
+                activeIndices.push(bIdx);
+              }
+            });
+            if (activeIndices.length > 0) {
+              pills[key] = activeIndices;
+            }
+          });
+
+          const wedges = [];
+          document.querySelectorAll('.wedge-chk:checked').forEach(function (chk) {
+            wedges.push(chk.id);
+          });
+
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            fields: fields,
+            pills: pills,
+            wedges: wedges
+          }));
+        } catch (e) {
+          // Ignore storage errors in sandboxed or private browsing modes
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== 'object') return;
+
+          if (data.fields) {
+            document.querySelectorAll('input[type="text"], textarea').forEach(function (el, idx) {
+              const key = getFieldKey(el, idx);
+              if (Object.prototype.hasOwnProperty.call(data.fields, key)) {
+                el.value = data.fields[key];
+              }
+            });
+          }
+
+          if (data.pills) {
+            document.querySelectorAll('.pill-row').forEach(function (group, idx) {
+              const key = group.getAttribute('data-group') || ('group_' + idx);
+              const activeIndices = data.pills[key];
+              if (Array.isArray(activeIndices)) {
+                const inputs = group.querySelectorAll('.pill-input');
+                activeIndices.forEach(function (bIdx) {
+                  if (inputs[bIdx]) inputs[bIdx].checked = true;
+                });
+              }
+            });
+          }
+
+          if (Array.isArray(data.wedges)) {
+            data.wedges.forEach(function (id) {
+              const chk = document.getElementById(id);
+              if (chk) chk.checked = true;
+            });
+          }
+        } catch (e) {
+          // Ignore storage errors in sandboxed or private browsing modes
+        }
+      }
+
+      // Allow single-select radios to be toggled off if clicked when already checked
+      document.querySelectorAll('.pill-row[data-mode="single"] .pill-label').forEach(function (lbl) {
+        lbl.addEventListener('pointerdown', function () {
+          const inp = lbl.querySelector('.pill-input');
+          if (inp) inp.dataset.wasChecked = inp.checked ? '1' : '0';
+        });
+        lbl.addEventListener('click', function (e) {
+          const inp = lbl.querySelector('.pill-input');
+          if (inp && inp.dataset.wasChecked === '1') {
+            e.preventDefault();
+            inp.checked = false;
+            inp.dataset.wasChecked = '0';
+            saveState();
+          }
+        });
+      });
+
+      document.querySelectorAll('.pill-input, .wedge-chk').forEach(function (inp) {
+        inp.addEventListener('change', saveState);
+      });
+
+      document.querySelectorAll('input[type="text"], textarea').forEach(function (el) {
+        el.addEventListener('input', saveState);
+        el.addEventListener('change', saveState);
+      });
+
+      // Clear saved state when native form reset fires
+      document.getElementById('tripForm').addEventListener('reset', function () {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+      });
+
+      loadState();
+    })();
+  </script>
+</body>
+</html>
